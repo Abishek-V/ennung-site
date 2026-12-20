@@ -1,0 +1,12 @@
+---
+/** The EnNunG mark: capsule outline with a stroked N, in currentColor. */
+import { markSvg } from "../lib/symbols";
+
+interface Props {
+  size?: number; // width in px; height follows 20:12
+  class?: string;
+}
+const { size = 20, class: cls = "" } = Astro.props;
+---
+
+<Fragment set:html={markSvg(size, cls)} />

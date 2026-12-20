@@ -1,0 +1,89 @@
+/*
+ * EnNunG design tokens for the web, dark only.
+ *
+ * The app uses AppKit system colours and never hard-codes a colour. A web page can't read
+ * NSColor, so this is the one file that holds values: macOS's own dark-appearance values for
+ * each system colour, under the same names. Nothing else in the site writes a colour.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Text: labelColor and friends (dark appearance). */
+  --label: rgb(255 255 255 / 0.85);
+  --label-secondary: rgb(235 235 245 / 0.6);
+  --label-tertiary: rgb(235 235 245 / 0.3);
+  --label-quaternary: rgb(235 235 245 / 0.16);
+  --separator: rgb(255 255 255 / 0.1);
+  --fill-quaternary: rgb(118 118 128 / 0.18);
+
+  /* Surfaces. The lid and the notch are true black; the desktop sits just above it. */
+  --lid: rgb(0 0 0);
+  --desktop: rgb(16 16 18);
+  --window: rgb(30 30 32);
+  --window-raised: rgb(44 44 46);
+  --glass: rgb(36 36 38 / 0.72);
+
+  /* controlAccentColor: the visitor's own accent where the browser exposes it. */
+  --accent: rgb(10 132 255);
+
+  /* Level colours (systemGreen, systemYellow, systemOrange, systemRed; dark appearance). */
+  --level-0: var(--label-secondary);
+  --level-1: rgb(48 209 88);
+  --level-2: rgb(255 214 10);
+  --level-3: rgb(255 159 10);
+  --level-4: rgb(255 69 58);
+
+  /* Type: the system stack only, so Macs show SF Pro and SF Mono. */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  /* The app's 4 pt grid: only these. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+
+  /* Geometry from the UI design plan. */
+  --notch-w: 185px;
+  --notch-h: 32px;
+  --wing: 64px;
+  --capsule-body: 36px;
+  --capsule-body-listening: 44px;
+  --panel-w: 440px;
+  --r-panel: 18px;
+  --r-island: 22px;
+  --r-card: 10px;
+
+  /* CASpringAnimation stiffness 300, damping 26 (about 0.35 s), sampled as linear(). */
+  --spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%,
+    1.108 26%, 1.103, 1.085 31.2%, 1.008 38.6%, 0.983 42.8%, 0.976 46.6%, 0.995 57.5%, 1.001 66%, 1
+  );
+  --spring-time: 0.42s;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@supports (color: AccentColor) {
+  :root {
+    --accent: AccentColor;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --label: rgb(255 255 255);
+    --label-secondary: rgb(235 235 245 / 0.75);
+    --separator: rgb(255 255 255 / 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spring: ease;
+    --spring-time: 0.15s;
+  }
+}

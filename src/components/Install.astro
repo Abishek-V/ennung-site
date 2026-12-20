@@ -1,0 +1,197 @@
+---
+/** Install in three lines, the requirements and the permissions (as a Get Info list). */
+import Symbol from "./Symbol.astro";
+
+const lines = [
+  { cmd: "uv tool install git+https://github.com/Abishek-V/ennung-dev", note: "Installs the ennung command." },
+  { cmd: "ennung doctor", note: "Checks permissions, models and your Mac. Changes nothing." },
+  { cmd: "ennung run", note: "Downloads the models once, then listens while you hold Right ⌥." },
+];
+
+const needs = [
+  ["Chip", "Apple silicon (M1 or later)"],
+  ["macOS", "14 Sonoma or later"],
+  ["Memory", "16 GB comfortable, 8 GB runs"],
+  ["Disk", "About 10 GB for the models"],
+  ["Python", "3.12 through uv, installed for you"],
+];
+
+const perms = [
+  ["Microphone", "Hears you only while you hold the key."],
+  ["Accessibility", "Reads buttons and fields to click and type in apps."],
+  ["Input Monitoring", "Notices Right ⌥ held down."],
+  ["Automation", "Asks each app once, the first time EnNunG drives it."],
+  ["Calendars", "Reads and adds events through EventKit."],
+];
+---
+
+<section class="section" id="install" aria-labelledby="install-title">
+  <header class="section-head">
+    <p class="eyebrow">Install</p>
+    <h2 id="install-title">Three lines in Terminal.</h2>
+    <p class="section-lede">
+      EnNunG is a command-line tool, not a notarized app, so macOS asks for permissions on behalf
+      of the terminal you run it from.
+    </p>
+  </header>
+
+  <div class="term-window" role="group" aria-label="Install commands">
+    <div class="tw-bar" aria-hidden="true"><i></i><i></i><i></i><span>Terminal</span></div>
+    <ol class="tw-lines">
+      {lines.map((l) => (
+        <li>
+          <div class="tw-line">
+            <span class="tw-prompt" aria-hidden="true">%</span>
+            <code>{l.cmd}</code>
+            <button class="copy" type="button" data-copy={l.cmd} aria-label={`Copy ${l.cmd}`}>
+              Copy
+            </button>
+          </div>
+          <p class="tw-note">{l.note}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="info-grid">
+    <dl class="info" aria-label="Requirements">
+      <dt class="info-title">Requirements</dt>
+      {needs.map(([k, v]) => (
+        <div class="info-row"><dt>{k}</dt><dd>{v}</dd></div>
+      ))}
+    </dl>
+    <dl class="info" aria-label="Permissions">
+      <dt class="info-title">Permissions</dt>
+      {perms.map(([k, v]) => (
+        <div class="info-row"><dt>{k}</dt><dd>{v}</dd></div>
+      ))}
+      <div class="info-row never">
+        <dt><Symbol name="lock" size={13} /> Full Disk Access</dt>
+        <dd>Never asked for.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("button.copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+        btn.textContent = "Copied";
+      } catch {
+        btn.textContent = "Select and copy";
+      }
+      setTimeout(() => (btn.textContent = "Copy"), 1600);
+    });
+  });
+</script>
+
+<style>
+  .term-window {
+    margin-top: var(--s6);
+    background: var(--window);
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--separator);
+    overflow: hidden;
+  }
+  .tw-bar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: 0 var(--s3);
+    background: var(--window-raised);
+    font-size: 12px;
+    color: var(--label-secondary);
+  }
+  .tw-bar i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--label-quaternary);
+  }
+  .tw-bar span {
+    margin-left: var(--s2);
+  }
+  .tw-lines {
+    list-style: none;
+    margin: 0;
+    padding: var(--s4) var(--s5) var(--s5);
+    display: grid;
+    gap: var(--s4);
+  }
+  .tw-line {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    font: 14px/1.5 var(--font-mono);
+  }
+  .tw-prompt {
+    color: var(--level-1);
+  }
+  .tw-line code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    color: var(--label);
+  }
+  .tw-note {
+    margin: 2px 0 0 calc(var(--s3) + 1ch);
+    font-size: 13px;
+    color: var(--label-tertiary);
+  }
+  .copy {
+    flex: none;
+    font: 12px var(--font);
+    color: var(--label-secondary);
+    background: var(--fill-quaternary);
+    border: 0;
+    border-radius: 6px;
+    padding: 3px var(--s2);
+    cursor: pointer;
+  }
+  .copy:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .info-grid {
+    margin-top: var(--s6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--s6);
+  }
+  .info {
+    margin: 0;
+  }
+  .info-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--label-secondary);
+    padding-bottom: var(--s2);
+    border-bottom: 1px solid var(--separator);
+  }
+  .info-row {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--s3);
+    padding: var(--s2) 0;
+    border-bottom: 1px solid var(--separator);
+    font-size: 13px;
+  }
+  .info-row dt {
+    color: var(--label-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .info-row dd {
+    margin: 0;
+    color: var(--label);
+  }
+  .never dd {
+    color: var(--level-1);
+  }
+</style>

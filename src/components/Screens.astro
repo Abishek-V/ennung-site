@@ -1,0 +1,61 @@
+---
+/**
+ * Real screenshots from `ennung ui-demo`. Drop PNGs into src/assets/screens/ (named
+ * 01-listening.png, 02-panel.png, ...); the section appears once there is at least one, and
+ * the caption comes from the file name. Astro converts them to WebP at build time.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.{png,jpg,jpeg}", {
+  eager: true,
+});
+const shots = Object.entries(files)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, mod]) => {
+    const name = path.split("/").pop()!.replace(/\.\w+$/, "").replace(/^\d+-/, "");
+    const caption = name.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+    return { img: mod.default, caption };
+  });
+---
+
+{shots.length > 0 && (
+  <section class="section" id="screens" aria-labelledby="screens-title">
+    <header class="section-head">
+      <p class="eyebrow">The real thing</p>
+      <h2 id="screens-title">Straight from ennung ui-demo.</h2>
+    </header>
+    <div class="shots">
+      {shots.map((s) => (
+        <figure class="shot">
+          <Image src={s.img} alt={`EnNunG: ${s.caption}`} widths={[480, 960]} sizes="(max-width: 760px) 100vw, 480px" loading="lazy" />
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .shots {
+    margin-top: var(--s6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--s6);
+  }
+  .shot {
+    margin: 0;
+  }
+  .shot :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--separator);
+    display: block;
+  }
+  figcaption {
+    margin-top: var(--s2);
+    font-size: 13px;
+    color: var(--label-secondary);
+  }
+</style>

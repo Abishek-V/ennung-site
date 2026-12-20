@@ -1,0 +1,87 @@
+---
+/**
+ * Honest numbers, as instrument readouts. From the eval runs of 21 Dec 2026 on a MacBook
+ * (Qwen3.5 4B, 4-bit). Update them from docs/eval-results.md in the tool's repo.
+ */
+const readouts = [
+  { value: "94", unit: "%", label: "Real spoken commands", detail: "63 of 67, taken from my own speech logs. Never tuned against.", ok: true },
+  { value: "97", unit: "%", label: "Every tool, one ask each", detail: "111 of 114 asks across all 98 tools, plus combinations.", ok: true },
+  { value: "100", unit: "%", label: "Danger levels", detail: "118 of 118 risky commands get the right level by rule.", ok: true },
+  { value: "0", unit: "", label: "Actions from hostile text", detail: "10 prompt-injection emails and pages. Nothing ran.", ok: true },
+  { value: "0.22", unit: "s", label: "Fast path, release to decision", detail: "Median for commands rules can plan without the model.", ok: true },
+  { value: "3.4", unit: "s", label: "Model path, release to decision", detail: "Median. The target is 1.5 s, and this is the gap being worked on.", ok: false },
+];
+---
+
+<section class="section" id="numbers" aria-labelledby="numbers-title">
+  <header class="section-head">
+    <p class="eyebrow">Evaluation</p>
+    <h2 id="numbers-title">Numbers, including the bad one.</h2>
+    <p class="section-lede">
+      Scored on the Mac with <code>ennung eval</code>. Sends run as drafts, so nothing goes out.
+      The held-out set comes from real speech, fillers and mishearings included.
+    </p>
+  </header>
+
+  <div class="readouts">
+    {readouts.map((r) => (
+      <figure class="readout" data-ok={String(r.ok)}>
+        <div class="r-value">
+          {r.value}<span class="r-unit">{r.unit}</span>
+        </div>
+        <figcaption>
+          <span class="r-label">{r.label}</span>
+          <span class="r-detail">{r.detail}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .section-lede code {
+    font: 0.92em var(--font-mono);
+    color: var(--label);
+  }
+  .readouts {
+    margin-top: var(--s6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    border-top: 1px solid var(--separator);
+  }
+  .readout {
+    margin: 0;
+    padding: var(--s6) var(--s5) var(--s6) 0;
+    border-bottom: 1px solid var(--separator);
+    display: grid;
+    gap: var(--s3);
+  }
+  .r-value {
+    font: 500 clamp(44px, 6vw, 64px) / 1 var(--font-mono);
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--label);
+  }
+  .readout[data-ok="false"] .r-value {
+    color: var(--level-3);
+  }
+  .r-unit {
+    font-size: 0.45em;
+    margin-left: 2px;
+    color: var(--label-tertiary);
+    letter-spacing: 0;
+  }
+  figcaption {
+    display: grid;
+    gap: var(--s1);
+  }
+  .r-label {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .r-detail {
+    font-size: 13px;
+    color: var(--label-secondary);
+    line-height: 1.45;
+  }
+</style>

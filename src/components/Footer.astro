@@ -1,0 +1,76 @@
+---
+import Mark from "./Mark.astro";
+
+const repo = "https://github.com/Abishek-V/ennung-dev";
+---
+
+<footer class="footer">
+  <div class="f-row">
+    <div class="f-brand">
+      <Mark size={28} class="f-mark" />
+      <span>EnNunG</span>
+    </div>
+    <nav class="f-links" aria-label="Links">
+      <a href={repo}>GitHub</a>
+      <a href={`${repo}#readme`}>Documentation</a>
+      <a href={`${repo}/blob/main/LICENSE`}>Apache 2.0</a>
+    </nav>
+  </div>
+  <p class="f-name">
+    <span lang="ta">என்னுங்க</span> (EnNunG) is how Kongu Tamil says a respectful “Hey”. Every
+    conversation starts with it.
+  </p>
+  <p class="f-small">Open source. Fully local. English only for now. Made for Apple silicon Macs.</p>
+</footer>
+
+<style>
+  .footer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--s6) var(--s6) 64px;
+    border-top: 1px solid var(--separator);
+  }
+  .f-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+  }
+  .f-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    font-weight: 600;
+  }
+  .f-brand :global(.f-mark) {
+    color: var(--accent);
+  }
+  .f-links {
+    display: flex;
+    gap: var(--s5);
+    font-size: 13px;
+  }
+  .f-links a {
+    color: var(--label-secondary);
+    text-decoration: none;
+  }
+  .f-links a:hover {
+    color: var(--label);
+  }
+  .f-name {
+    margin: var(--s6) 0 0;
+    font-size: 15px;
+    color: var(--label-secondary);
+    max-width: 36rem;
+    line-height: 1.5;
+  }
+  .f-name span {
+    color: var(--label);
+  }
+  .f-small {
+    margin: var(--s2) 0 0;
+    font-size: 13px;
+    color: var(--label-tertiary);
+  }
+</style>

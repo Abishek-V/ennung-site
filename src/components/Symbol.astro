@@ -1,0 +1,12 @@
+---
+import { symbolSvg, type SymbolName } from "../lib/symbols";
+
+interface Props {
+  name: SymbolName;
+  size?: number;
+  class?: string;
+}
+const { name, size = 16, class: cls = "" } = Astro.props;
+---
+
+<Fragment set:html={symbolSvg(name, size, cls)} />

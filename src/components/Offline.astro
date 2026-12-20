@@ -1,0 +1,191 @@
+---
+/**
+ * Works with Wi-Fi off: the four stages on the Mac, and a Wi-Fi switch that changes nothing.
+ * The switch only moves when the visitor flips it.
+ */
+import Symbol from "./Symbol.astro";
+
+const stages = [
+  { word: "Hear", what: "Parakeet TDT 0.6B", how: "Speech to text on the Mac's GPU, through MLX" },
+  { word: "Understand", what: "Qwen3.5 4B, 4-bit", how: "Plans up to 10 tool calls from your words" },
+  { word: "Check", what: "Safety gate", how: "Every step gets a level and your mode decides" },
+  { word: "Act", what: "AppleScript, accessibility, keys", how: "Drives your apps the way you would" },
+];
+---
+
+<section class="section" id="offline" aria-labelledby="offline-title">
+  <header class="section-head">
+    <p class="eyebrow">Private by construction</p>
+    <h2 id="offline-title">Works with Wi-Fi off.</h2>
+    <p class="section-lede">
+      Every model runs on your Mac. Your voice is never written to disk, and nothing is sent
+      anywhere. Turn Wi-Fi off and try it.
+    </p>
+  </header>
+
+  <div class="mac" data-wifi="on">
+    <div class="mac-bar">
+      <span class="mac-title">On this Mac</span>
+      <button class="wifi" type="button" role="switch" aria-checked="true" aria-label="Wi-Fi">
+        <Symbol name="wifi" size={15} />
+        <span class="wifi-word">Wi-Fi on</span>
+        <span class="wifi-track" aria-hidden="true"><span class="wifi-knob"></span></span>
+      </button>
+    </div>
+
+    <ol class="pipe">
+      {stages.map((s, i) => (
+        <li class="pipe-stage">
+          <span class="pipe-n">{i + 1}</span>
+          <span class="pipe-word">{s.word}</span>
+          <span class="pipe-what">{s.what}</span>
+          <span class="pipe-how">{s.how}</span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="mac-foot">
+      <span>Sent over the network</span>
+      <b class="bytes">0 bytes</b>
+      <span class="wifi-note" aria-live="polite">Wi-Fi is on. EnNunG doesn't use it.</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  const mac = document.querySelector<HTMLElement>(".mac");
+  const sw = document.querySelector<HTMLButtonElement>(".wifi");
+  const word = document.querySelector<HTMLElement>(".wifi-word");
+  const note = document.querySelector<HTMLElement>(".wifi-note");
+  sw?.addEventListener("click", () => {
+    const on = sw.getAttribute("aria-checked") !== "true";
+    sw.setAttribute("aria-checked", String(on));
+    if (mac) mac.dataset.wifi = on ? "on" : "off";
+    if (word) word.textContent = on ? "Wi-Fi on" : "Wi-Fi off";
+    if (note)
+      note.textContent = on
+        ? "Wi-Fi is on. EnNunG doesn't use it."
+        : "Wi-Fi is off. Every stage still runs.";
+  });
+</script>
+
+<style>
+  .mac {
+    margin-top: var(--s6);
+    background: var(--window);
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--separator);
+    overflow: hidden;
+  }
+  .mac-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--s2) var(--s4);
+    background: var(--window-raised);
+    font-size: 13px;
+  }
+  .mac-title {
+    color: var(--label-secondary);
+  }
+  .wifi {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    font: 13px var(--font);
+    color: var(--label);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    padding: var(--s1) var(--s2);
+    border-radius: 6px;
+  }
+  .wifi:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .mac[data-wifi="off"] .wifi svg {
+    opacity: 0.35;
+  }
+  .wifi-track {
+    width: 32px;
+    height: 18px;
+    border-radius: 9px;
+    background: var(--accent);
+    position: relative;
+    transition: background 0.2s;
+  }
+  .wifi-knob {
+    position: absolute;
+    top: 2px;
+    left: 16px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: white;
+    transition: left var(--spring-time) var(--spring);
+  }
+  .mac[data-wifi="off"] .wifi-track {
+    background: var(--label-quaternary);
+  }
+  .mac[data-wifi="off"] .wifi-knob {
+    left: 2px;
+  }
+
+  .pipe {
+    list-style: none;
+    margin: 0;
+    padding: var(--s6) var(--s5);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s4);
+    counter-reset: none;
+  }
+  .pipe-stage {
+    position: relative;
+    display: grid;
+    gap: var(--s1);
+    padding-top: var(--s4);
+    border-top: 2px solid var(--accent);
+  }
+  .pipe-n {
+    font: 11px var(--font-mono);
+    color: var(--label-tertiary);
+  }
+  .pipe-word {
+    font: 600 20px var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .pipe-what {
+    font: 12px var(--font-mono);
+    color: var(--label);
+  }
+  .pipe-how {
+    font-size: 13px;
+    color: var(--label-secondary);
+    line-height: 1.4;
+  }
+  @media (max-width: 760px) {
+    .pipe {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .mac-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s3);
+    padding: var(--s3) var(--s5) var(--s4);
+    border-top: 1px solid var(--separator);
+    font-size: 13px;
+    color: var(--label-secondary);
+  }
+  .bytes {
+    font: 600 13px var(--font-mono);
+    color: var(--level-1);
+  }
+  .wifi-note {
+    margin-left: auto;
+  }
+</style>

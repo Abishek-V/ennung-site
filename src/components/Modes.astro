@@ -1,0 +1,243 @@
+---
+/**
+ * The four safety modes as a segmented control. The same four commands show whether each
+ * runs, asks or is blocked; the choice also changes what the hero demo does.
+ */
+import Symbol from "./Symbol.astro";
+import { COMMANDS } from "../lib/commands";
+import { LEVELS, MODES, decide, DECISION_WORDS } from "../lib/levels";
+
+const levels = [0, 1, 2, 3, 4] as const;
+---
+
+<section class="section" id="modes" aria-labelledby="modes-title">
+  <header class="section-head">
+    <p class="eyebrow">Safety</p>
+    <h2 id="modes-title">It asks before anything that matters.</h2>
+    <p class="section-lede">
+      Every step gets a level from 0 to 4, the highest of the tool's own level, rules about its
+      arguments and the model's rating. The model can only raise it. Your mode decides what runs.
+    </p>
+  </header>
+
+  <div class="seg" role="radiogroup" aria-label="Safety mode">
+    {MODES.map((m) => (
+      <button type="button" class="seg-btn" role="radio" aria-checked={m.id === "balanced" ? "true" : "false"} data-mode={m.id}>
+        {m.name}
+      </button>
+    ))}
+  </div>
+  <p class="mode-note" aria-live="polite">{MODES[1].note}</p>
+
+  <div class="modes-grid">
+    <ul class="outcomes" aria-label="The demo commands in this mode">
+      {COMMANDS.map((c) => (
+        <li class="outcome" data-level={c.level}>
+          <span class="o-sym" style={`color: var(--level-${c.level})`}><Symbol name={LEVELS[c.level].symbol} /></span>
+          <span class="o-said">“{c.said}”</span>
+          <span class="o-level">{LEVELS[c.level].name}</span>
+          <span class="o-decision" data-decision={decide(c.level, "balanced")}>{DECISION_WORDS[decide(c.level, "balanced")]}</span>
+        </li>
+      ))}
+    </ul>
+
+    <ol class="levels" aria-label="Levels">
+      {levels.map((l) => (
+        <li>
+          <span class="l-sym" style={`color: var(--level-${l})`}><Symbol name={LEVELS[l].symbol} /></span>
+          <span class="l-n">{l}</span>
+          <span class="l-name">{LEVELS[l].name}</span>
+          <span class="l-eg">
+            {[
+              "Read the screen, list files, check the calendar",
+              "New note, new folder, open a page, draft",
+              "Rename, move, edit an event, type",
+              "Send, invite, Trash, any terminal command",
+              "rm -rf, sudo, payments, passwords, system settings",
+            ][l]}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <ul class="rules">
+    <li><b>Level 4 is never approved by voice.</b> Only a click or a one-second key hold.</li>
+    <li><b>No answer in 30 seconds is a no.</b> Esc twice cancels the plan and every step not yet run.</li>
+    <li><b>Text read from emails and pages is data, not instructions.</b> Anything planned after it goes up a level.</li>
+    <li><b>Every request, plan and decision is logged</b> on your Mac, in ~/.ennung/logs.</li>
+  </ul>
+</section>
+
+<script>
+  import { decide, DECISION_WORDS, MODES, type Level, type Mode } from "../lib/levels";
+  import { setMode, onMode } from "../scripts/mode";
+
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".seg-btn"));
+  const note = document.querySelector<HTMLElement>(".mode-note");
+
+  function show(mode: Mode): void {
+    buttons.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === mode)));
+    if (note) note.textContent = MODES.find((m) => m.id === mode)!.note;
+    document.querySelectorAll<HTMLElement>(".outcome").forEach((row) => {
+      const d = decide(Number(row.dataset.level) as Level, mode);
+      const el = row.querySelector<HTMLElement>(".o-decision")!;
+      el.dataset.decision = d;
+      el.textContent = DECISION_WORDS[d];
+    });
+    document.querySelectorAll<HTMLElement>("[data-mode-name]").forEach((el) => {
+      el.textContent = MODES.find((m) => m.id === mode)!.name;
+    });
+  }
+
+  buttons.forEach((b, i) => {
+    b.addEventListener("click", () => setMode(b.dataset.mode as Mode));
+    b.addEventListener("keydown", (e) => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const next = buttons[(i + step + buttons.length) % buttons.length];
+      next.focus();
+      setMode(next.dataset.mode as Mode);
+    });
+  });
+  onMode(show);
+</script>
+
+<style>
+  .seg {
+    margin-top: var(--s6);
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--fill-quaternary);
+    gap: 2px;
+  }
+  .seg-btn {
+    font: 500 13px var(--font);
+    color: var(--label-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    padding: 5px var(--s4);
+    cursor: pointer;
+  }
+  .seg-btn[aria-checked="true"] {
+    background: var(--window-raised);
+    color: var(--label);
+    box-shadow: 0 0 0 0.5px var(--separator);
+  }
+  .seg-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .mode-note {
+    margin: var(--s3) 0 0;
+    font-size: 15px;
+    color: var(--label-secondary);
+    min-height: 1.5em;
+  }
+
+  .modes-grid {
+    margin-top: var(--s6);
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--s6);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .modes-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .outcomes,
+  .levels,
+  .rules {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .outcome {
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    grid-template-areas: "sym said decision" "sym level decision";
+    column-gap: var(--s3);
+    row-gap: 2px;
+    align-items: center;
+    padding: var(--s3) 0;
+    border-bottom: 1px solid var(--separator);
+  }
+  .o-sym {
+    grid-area: sym;
+    align-self: start;
+    padding-top: 2px;
+  }
+  .o-said {
+    grid-area: said;
+    font-size: 15px;
+  }
+  .o-level {
+    grid-area: level;
+    font-size: 11px;
+    color: var(--label-secondary);
+  }
+  .o-decision {
+    grid-area: decision;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 3px var(--s2);
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .o-decision[data-decision="run"] {
+    color: var(--level-1);
+  }
+  .o-decision[data-decision="ask"] {
+    color: var(--level-3);
+  }
+  .o-decision[data-decision="hold"] {
+    color: var(--level-4);
+  }
+  .o-decision[data-decision="blocked"] {
+    color: var(--label-tertiary);
+    text-decoration: line-through;
+  }
+
+  .levels li {
+    display: grid;
+    grid-template-columns: 16px 1.2ch 5.5rem 1fr;
+    gap: var(--s3);
+    align-items: baseline;
+    padding: var(--s2) 0;
+    border-bottom: 1px solid var(--separator);
+    font-size: 13px;
+  }
+  .l-sym {
+    align-self: center;
+  }
+  .l-n {
+    font-family: var(--font-mono);
+    color: var(--label-tertiary);
+  }
+  .l-name {
+    font-weight: 600;
+  }
+  .l-eg {
+    color: var(--label-secondary);
+  }
+
+  .rules {
+    margin-top: var(--s6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--s4) var(--s6);
+    font-size: 15px;
+    color: var(--label-secondary);
+    line-height: 1.45;
+  }
+  .rules b {
+    color: var(--label);
+    font-weight: 600;
+  }
+</style>
